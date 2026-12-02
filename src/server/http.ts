@@ -8,6 +8,7 @@ export type ErrorCode =
   | "INVALID_QUERY"
   | "VALIDATION_FAILED"
   | "NOT_FOUND"
+  | "METHOD_NOT_ALLOWED"
   | "ILLEGAL_TRANSITION"
   | "DUPLICATE_LIVE_REQUEST"
   | "REQUEST_LOCKED"
@@ -76,9 +77,24 @@ function fromDatabaseError(err: unknown): ApiError | null {
 
 type Handler<C> = (request: Request, context: C) => Promise<Response>;
 
+const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
+type Method = (typeof METHODS)[number];
+
+// Declares a route's handlers once. Each is wrapped by handle(); every method the
+// route does not support answers 405 with an Allow header and the standard body.
+export function routes<C>(handlers: Partial<Record<Method, Handler<C>>>): Record<Method, Handler<C>> {
+  const allow = METHODS.filter((m) => handlers[m]).join(", ");
+  const notAllowed: Handler<C> = async (request) =>
+    Response.json(
+      { error: { code: "METHOD_NOT_ALLOWED", message: `${request.method} is not supported here. Allowed: ${allow}.` } },
+      { status: 405, headers: { Allow: allow } },
+    );
+  return Object.fromEntries(METHODS.map((m) => [m, handlers[m] ? handle(handlers[m]) : notAllowed])) as Record<Method, Handler<C>>;
+}
+
 // Wraps a route handler so that anticipated failures become honest status codes
 // with the standard error body, and only genuine bugs become a 500.
-export function handle<C>(fn: Handler<C>): Handler<C> {
+function handle<C>(fn: Handler<C>): Handler<C> {
   return async (request, context) => {
     try {
       return await fn(request, context);
