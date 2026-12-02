@@ -36,10 +36,13 @@ export const updateRequestSchema = z
 export type UpdateRequestInput = z.infer<typeof updateRequestSchema>;
 
 // Money: positive, at most two decimal places, accepted as a JSON number or a numeric string.
+// Decimal places are checked on the text form: float arithmetic (19.99 * 100) is not exact.
 const money = z
-  .union([z.number(), z.string().trim().regex(/^\d+(\.\d{1,2})?$/, "Must be an amount like 499 or 499.50")])
-  .transform((v) => Number(v))
-  .refine((n) => Number.isFinite(n) && Math.round(n * 100) === n * 100, "At most two decimal places")
+  .union([z.number(), z.string().trim()])
+  .transform((v) => String(v))
+  .refine((s) => /^-?\d+(\.\d+)?$/.test(s), { error: "Must be an amount like 499 or 499.50", abort: true })
+  .refine((s) => !/\.\d{3,}$/.test(s), { error: "At most two decimal places", abort: true })
+  .transform((s) => Number(s))
   .refine((n) => n > 0, "Refund amount must be greater than zero")
   .refine((n) => n < 1e10, "Amount is too large");
 

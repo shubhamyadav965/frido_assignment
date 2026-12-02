@@ -131,10 +131,10 @@ describe("rule 2: approval needs a resolution", () => {
   });
 
   test("records a refund with its amount", async () => {
-    const res = await move(await inReview(), { status: "approved", resolution: "refund", refundAmount: "1499.50" });
+    const res = await move(await inReview(), { status: "approved", resolution: "refund", refundAmount: 19.99 });
     assert.equal(res.status, 200);
     assert.equal(res.body.data.resolution, "refund");
-    assert.equal(res.body.data.refundAmount, "1499.50");
+    assert.equal(res.body.data.refundAmount, "19.99");
   });
 });
 
