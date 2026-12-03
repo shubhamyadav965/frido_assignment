@@ -205,6 +205,15 @@ src/components/       UI components
 tests/api.test.mjs    end-to-end API tests
 ```
 
+## Beyond the brief
+
+I chose to strengthen what the brief asks for rather than add new features:
+
+- **End-to-end API tests** (`tests/api.test.mjs`, `npm test`) for all five business rules, including a concurrent-duplicate race. Writing them caught a real bug: refund amounts such as 19.99 were rejected because decimal places were checked with float arithmetic.
+- **Rules backed by the database** (triggers, check constraints, a partial unique index), so they hold even under concurrent requests or direct SQL.
+- **Status history** recorded on every transition and shown on the request timeline next to the notes.
+- **Consistent JSON errors everywhere**, including unknown endpoints (404) and unsupported methods (405 with an `Allow` header).
+
 ## Time spent
 
 _TODO: roughly N hours._
