@@ -46,7 +46,7 @@ docker run -d --name returndesk-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | Postgres connection string. Hosted providers usually need `?sslmode=require`. |
+| `DATABASE_URL` | yes | Postgres connection string. Hosted providers need SSL: use `?sslmode=verify-full` (`require` works too but makes the `pg` driver print a warning). |
 
 The schema uses the `pg_trgm` extension (available on Neon, Supabase and standard Postgres). The migration creates it.
 
