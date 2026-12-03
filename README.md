@@ -2,7 +2,7 @@
 
 A returns desk for a small online store. Agents raise return requests against orders, find them quickly, move them through a fixed lifecycle, record a resolution, leave permanent notes, and take requests off the desk without destroying the record.
 
-**Live app:** _TODO: add deployed URL_
+**Live app:** https://frido-assignment-iota.vercel.app (Vercel + Neon Postgres, seed data loaded)
 **Repository:** https://github.com/shubhamyadav965/frido_assignment
 **Stack:** Next.js 16 (App Router, route handlers) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL · `pg` (raw SQL) · Zod
 
