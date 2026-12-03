@@ -3,6 +3,7 @@
 A returns desk for a small online store. Agents raise return requests against orders, find them quickly, move them through a fixed lifecycle, record a resolution, leave permanent notes, and take requests off the desk without destroying the record.
 
 **Live app:** _TODO: add deployed URL_
+**Repository:** https://github.com/shubhamyadav965/frido_assignment
 **Stack:** Next.js 16 (App Router, route handlers) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL · `pg` (raw SQL) · Zod
 
 ---
@@ -12,7 +13,7 @@ A returns desk for a small online store. Agents raise return requests against or
 Requirements: Node.js 20.12+ and PostgreSQL 13+ (local, Docker, Neon or Supabase).
 
 ```bash
-git clone <this repo> && cd returndesk
+git clone https://github.com/shubhamyadav965/frido_assignment.git && cd frido_assignment
 npm install
 
 # 1. Database
@@ -36,7 +37,7 @@ docker run -d --name returndesk-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=
 | Script | What it does |
 | --- | --- |
 | `npm run db:migrate` | Applies every `db/migrations/*.sql` not yet applied (tracked in `schema_migrations`). Safe to re-run. |
-| `npm run db:seed` | **Wipes ReturnDesk data** and loads 36 requests across every status and reason, with notes on most, matching status history, and one removed request. Safe to re-run. |
+| `npm run db:seed` | **Wipes ReturnDesk data** and loads 37 requests across every status and reason (plus one removed request kept in the database), with notes on most and a matching status history. Safe to re-run. |
 | `npm run db:setup` | Both of the above. |
 | `npm test` | End-to-end API tests for every business rule (27 tests). Needs the app running; set `BASE_URL` if it is not `http://localhost:3000`. Tests create their own requests with unique order numbers, so re-run `db:seed` afterwards if you want a clean desk. |
 | `npm run typecheck` / `npm run lint` | Static checks. |
