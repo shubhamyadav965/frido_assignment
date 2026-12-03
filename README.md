@@ -216,4 +216,4 @@ I chose to strengthen what the brief asks for rather than add new features:
 
 ## Time spent
 
-_TODO: roughly N hours._
+Roughly **7 hours** in total, covering reading the brief, building, testing, deploying, and reviewing the code so I can explain it. I used Claude Code (AI) heavily to write the code and tests. My time went on directing the design, checking that each business rule works, testing the app, deploying it, and studying the code for the technical round.
