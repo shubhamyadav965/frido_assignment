@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiClientError, isAbort } from "@/lib/api-client";
 import { REASON_LABELS, RESOLUTION_LABELS, RESOLUTIONS, STATUS_LABELS, type Resolution, type Status } from "@/lib/domain";
 import type { Note, ReturnRequest } from "@/lib/types";
@@ -61,14 +61,26 @@ function RequestView({ initial }: { initial: ReturnRequest }) {
   const [confirming, setConfirming] = useState<"reject" | "remove" | null>(null);
 
   // Runs an action against the API and always reports a refusal to the user.
+  // A ref (not state) guards against a double-click firing the action twice.
+  const inFlight = useRef(false);
   async function run(action: () => Promise<void>) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setActionError(null);
     try {
       await action();
     } catch (err) {
       setActionError(errorMessage(err));
+      // The refusal may mean this page is out of date (e.g. someone else moved the
+      // request on): reload it so the offered actions match the real state.
+      if (err instanceof ApiClientError && err.status === 409) {
+        api<{ data: ReturnRequest }>(`/api/returns/${request.reference}`)
+          .then(({ data }) => setRequest(data))
+          .catch(() => {});
+      }
     } finally {
+      inFlight.current = false;
       setBusy(false);
       setConfirming(null);
     }

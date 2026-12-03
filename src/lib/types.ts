@@ -35,5 +35,5 @@ export type StatusChange = { id: string; from: Status | null; to: Status; change
 export type PageMeta = { page: number; pageSize: number; total: number; totalPages: number };
 
 export type ApiErrorBody = {
-  error: { code: string; message: string; details?: { field: string; message: string }[] };
+  error: { code: string; message: string; details?: { field: string; message: string }[] | Record<string, unknown> };
 };

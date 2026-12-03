@@ -38,7 +38,10 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
 
   if (!response.ok) {
     const error = (body as Partial<ApiErrorBody>).error;
-    const fieldErrors = Object.fromEntries((error?.details ?? []).map((d) => [d.field, d.message]));
+    // details is a list of field errors for validation failures, and an object of
+    // context (e.g. { from, to, allowed }) for business-rule refusals.
+    const details = Array.isArray(error?.details) ? error.details : [];
+    const fieldErrors = Object.fromEntries(details.map((d) => [d.field, d.message]));
     throw new ApiClientError(response.status, error?.code ?? "UNKNOWN", error?.message ?? `Request failed (HTTP ${response.status}).`, fieldErrors);
   }
   return body as T;
